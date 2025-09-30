@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Happy Birthday Anushka 🎂</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      background: linear-gradient(to bottom, #87cefa, #e0f7ff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      overflow: hidden;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    /* Gift Box */
+    .gift {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      background: #ff6f61;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      cursor: pointer;
+      user-select: none;
+      transition: box-shadow 0.25s, transform 0.25s, opacity 0.8s;
+      z-index: 5;
+    }
+
+    .gift:hover {
+      box-shadow: 0 0 30px 10px rgba(255,181,181,0.9), 0 8px 20px rgba(0,0,0,0.25);
+      transform: translateY(-3px);
+    }
+
+    .gift.vanish {
+      opacity: 0;
+      transform: scale(0.95);
+      pointer-events: none;
+    }
+
+    .gift::before {
+      content: "";
+      position: absolute;
+      width: 30px;
+      height: 100%;
+      background: #fff;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .gift::after {
+      content: "";
+      position: absolute;
+      height: 30px;
+      width: 100%;
+      background: #fff;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    /* Lid */
+    .lid {
+      position: absolute;
+      top: -40px;
+      left: 0;
+      width: 140px;
+      height: 40px;
+      background: #ff6f61;
+      border-radius: 10px 10px 0 0;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+      transition: transform 1s ease, opacity 0.6s;
+      transform-origin: 50% 100%;
+      z-index: 6;
+    }
+
+    /* Tap text */
+    .tap-text {
+      margin-top: 20px;
+      font-size: 1.2rem;
+      color: #034078;
+      font-weight: bold;
+      animation: blink 1.5s infinite;
+      user-select: none;
+    }
+
+    @keyframes blink {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Shake */
+    .shake {
+      animation: shake 0.3s infinite;
+    }
+
+    @keyframes shake {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-3px, 3px); }
+      50% { transform: translate(3px, -3px); }
+      75% { transform: translate(-3px, -3px); }
+      100% { transform: translate(3px, 3px); }
+    }
+
+    /* Floating (temporary) */
+    .floating {
+      position: absolute;
+      font-size: 1.5rem;
+      opacity: 0;
+      animation: floatUp linear forwards;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      will-change: transform, opacity;
+      z-index: 999;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translate(-50%, -50%) translateY(0) scale(1); opacity: 1; }
+      20% { transform: translate(-50%, -50%) translateY(-20vh) scale(1.05); opacity: 1; }
+      100% { transform: translate(-50%, -50%) translateY(-120vh) scale(0.9); opacity: 0; }
+    }
+
+    /* Persistent background floats (some remain after burst) */
+    .persistent-floating {
+      position: absolute;
+      font-size: 1.4rem;
+      opacity: 0.9;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 1; /* behind the wish text */
+      animation-name: floatUpInfinite;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      will-change: transform, opacity;
+      mix-blend-mode: screen;
+    }
+
+    @keyframes floatUpInfinite {
+      0% { transform: translate(-50%, -50%) translateY(0) translateX(var(--tx, 0px)) scale(1); opacity: 0.95; }
+      50% { opacity: 0.75; }
+      100% { transform: translate(-50%, -50%) translateY(-120vh) translateX(calc(var(--tx, 0px) + var(--drift, 0px))) scale(0.9); opacity: 0.25; }
+    }
+
+    /* Birthday Wish */
+    .wish {
+      position: absolute;
+      text-align: center;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #034078;
+      text-shadow: 2px 2px 6px white;
+      opacity: 0;
+      transition: opacity 2s ease-in;
+      width: 90%;
+      line-height: 1.6;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .show {
+      opacity: 1 !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="gift" id="gift" title="Click to open">
+    <div class="lid" id="lid"></div>
+  </div>
+  <div class="tap-text" id="tapText">🎁 Tap to Open 🎁</div>
+
+  <div class="wish" id="wish">
+    💙 Happy 18th Birthday, Anushka 💙 <br><br>
+    18 is not just a number, it’s the start of your beautiful journey.  
+    A time to dream bigger, reach milestones, and believe in your heart.  
+    Be strong, be kind, and never stop chasing what makes you happy.  
+    The world is waiting for your shine. 🌟  
+    Always remember – you are loved more than words can ever say. 💖
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const gift = document.getElementById("gift");
+      const lid = document.getElementById("lid");
+      const wish = document.getElementById("wish");
+      const tapText = document.getElementById("tapText");
+
+      let opened = false;
+
+      function openGift() {
+        if (opened) return;
+        opened = true;
+        tapText.style.display = "none";
+
+        // Shake first
+        gift.classList.add("shake");
+
+        setTimeout(() => {
+          // stop shaking and open lid (translate up and rotate slightly for a hinge feel)
+          gift.classList.remove("shake");
+          lid.style.transform = "translateY(-70px) rotate(-12deg)";
+
+          // Fade the gift out so it becomes invisible while the floats continue
+          setTimeout(() => {
+            gift.classList.add("vanish");
+            // also hide the lid after it moves
+            lid.classList.add("hidden");
+          }, 300); // give the lid a moment to move
+
+          // burst: temporary + some persistent floats
+          createBurst();
+
+          // show wish
+          wish.classList.add("show");
+        }, 900);
+      }
+
+      // Desktop / laptop: click only (works automatically on laptops)
+      gift.addEventListener("click", openGift);
+
+      // keyboard activation for accessibility
+      gift.setAttribute("tabindex", "0");
+      gift.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openGift();
+        }
+      });
+    });
+
+    function createBurst() {
+      const symbols = ["🎈","💖","🍬","🎉","🍭","🎂","⭐","💙"];
+      const giftElement = document.getElementById("gift");
+      const rect = giftElement.getBoundingClientRect();
+
+      // center in document coordinates
+      const centerX = rect.left + window.scrollX + rect.width / 2;
+      const centerY = rect.top + window.scrollY + rect.height / 2;
+
+      // Create many temporary floats
+      for (let i = 0; i < 50; i++) {
+        const span = document.createElement("span");
+        span.className = "floating";
+        span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+
+        // position at gift center
+        span.style.left = centerX + "px";
+        span.style.top = centerY + "px";
+
+        // randomized size/duration and slight horizontal drift animation
+        const size = Math.random() * 1.5 + 0.9;
+        span.style.fontSize = size + "rem";
+        const dur = (Math.random() * 3 + 3);
+        span.style.animationDuration = dur + "s";
+
+        // small random horizontal offset applied by initial transform
+        const startOffset = (Math.random() - 0.5) * 80; // px
+        span.style.transform = `translate(calc(-50% + ${startOffset}px), -50%)`;
+
+        document.body.appendChild(span);
+
+        // ensure it becomes visible (animation keyframe sets opacity)
+        setTimeout(() => { span.style.opacity = "1"; }, 20);
+
+        // remove after animation finishes to keep DOM clean
+        const removeAfter = dur * 1000 + 1200;
+        setTimeout(() => { span.remove(); }, removeAfter);
+      }
+
+      // Create a few persistent floats that continue in the background
+      const persistentCount = 10;
+      for (let j = 0; j < persistentCount; j++) {
+        const p = document.createElement("span");
+        p.className = "persistent-floating";
+        p.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+
+        // start near center but allow spread
+        const spreadX = (Math.random() - 0.5) * 200; // px
+        const spreadY = (Math.random() - 0.5) * 80; // px
+        p.style.left = (centerX + spreadX) + "px";
+        p.style.top = (centerY + spreadY) + "px";
+
+        // randomize size and animation duration
+        const pSize = Math.random() * 1.4 + 0.9;
+        p.style.fontSize = pSize + "rem";
+        const pDur = Math.random() * 10 + 12; // long duration
+        p.style.animationDuration = pDur + "s";
+        p.style.animationDelay = (Math.random() * 1.5) + "s";
+
+        // set CSS variables for horizontal drift
+        const tx = Math.floor((Math.random() - 0.5) * 200) + "px";
+        const drift = Math.floor((Math.random() - 0.5) * 120) + "px";
+        p.style.setProperty('--tx', tx);
+        p.style.setProperty('--drift', drift);
+
+        // slightly reduce opacity for background feel
+        p.style.opacity = 0.85;
+
+        document.body.appendChild(p);
+
+        // allow these to loop; occasionally respawn if they finish beyond viewport
+        // set a timeout to respawn new persistent after one full duration
+        ((elem, duration) => {
+          setTimeout(() => {
+            // keep it looping by resetting position and variables
+            // but we just reposition to a new start near bottom area so they keep floating
+            const newSpreadX = (Math.random() - 0.5) * 200;
+            const newSpreadY = (Math.random() - 0.2) * 100; // slightly below
+            elem.style.left = (centerX + newSpreadX) + "px";
+            elem.style.top = (centerY + newSpreadY) + "px";
+            // new drift
+            elem.style.setProperty('--tx', Math.floor((Math.random() - 0.5) * 200) + "px");
+            elem.style.setProperty('--drift', Math.floor((Math.random() - 0.5) * 120) + "px");
+            // schedule another reposition (keeps background lively)
+            setTimeout(() => {
+              // small chance to remove permanently to avoid DOM growth
+              if (Math.random() < 0.02) elem.remove();
+            }, duration * 1000 + 500);
+          }, duration * 1000 + 200);
+        })(p, pDur);
+      }
+    }
+  </script>
+
+</body>
+</html>
